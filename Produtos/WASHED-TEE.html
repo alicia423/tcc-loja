@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prisma - Produto</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #000;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background-color: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            font-size: 24px;
+            color: #fff;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+
+        nav.desktop-nav {
+            display: flex;
+            gap: 30px;
+        }
+
+        nav.desktop-nav a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: opacity 0.3s;
+        }
+
+        nav.desktop-nav a:hover {
+            opacity: 0.6;
+        }
+
+        .cart {
+            color: #fff;
+            cursor: pointer;
+            transition: opacity 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cart:hover {
+            opacity: 0.6;
+        }
+
+        .cart-icon {
+            width: 24px;
+            height: 24px;
+        }
+
+        .cart-count {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Menu Hambúrguer */
+        .hamburger {
+            cursor: pointer;
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .hamburger span {
+            width: 25px;
+            height: 2px;
+            background-color: #fff;
+            transition: all 0.3s ease;
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(7px, 7px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -7px);
+        }
+
+        /* Menu Mobile */
+        .mobile-menu {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background-color: rgba(0, 0, 0, 0.98);
+            z-index: 999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .mobile-menu.active {
+            display: flex;
+        }
+
+        .mobile-menu a {
+            color: #fff;
+            font-size: 28px;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: opacity 0.3s;
+        }
+
+        .mobile-menu a:hover {
+            opacity: 0.6;
+        }
+
+        /* Product Container */
+        .product-container {
+            margin-top: 90px;
+            padding: 40px 5%;
+            max-width: 1600px;
+            margin-left: auto;
+            margin-right: auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+        }
+
+        /* Product Gallery */
+        .product-gallery {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .main-image {
+            width: 100%;
+            background-color: #0a0a0a;
+            border-radius: 0;
+            overflow: hidden;
+            aspect-ratio: 3/4;
+        }
+
+        .main-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .thumbnail-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .thumbnail {
+            background-color: #0a0a0a;
+            cursor: pointer;
+            overflow: hidden;
+            aspect-ratio: 3/4;
+            transition: opacity 0.3s;
+        }
+
+        .thumbnail:hover {
+            opacity: 0.7;
+        }
+
+        .thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Product Info */
+        .product-info {
+            padding-top: 20px;
+        }
+
+        .product-title {
+            font-size: 32px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .product-price {
+            font-size: 24px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 30px;
+        }
+
+        .product-detail {
+            margin-bottom: 25px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .detail-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 8px;
+        }
+
+        .detail-value {
+            font-size: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        /* Size Selection */
+        .size-selection {
+            margin-bottom: 30px;
+        }
+
+        .size-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .size-label span {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .size-guide {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #fff;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .size-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .size-option {
+            background-color: transparent;
+            color: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 12px 20px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .size-option:hover,
+        .size-option.selected {
+            background-color: #fff;
+            color: #000;
+            border-color: #fff;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .btn-primary {
+            background-color: #fff;
+            color: #000;
+            border: 2px solid #fff;
+            padding: 18px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .btn-primary:hover {
+            background-color: transparent;
+            color: #fff;
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: #fff;
+            border: 2px solid #fff;
+            padding: 18px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .btn-secondary:hover {
+            background-color: #fff;
+            color: #000;
+        }
+
+        /* Accordion Sections */
+        .accordion-section {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .accordion-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            cursor: pointer;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .accordion-icon {
+            font-size: 18px;
+            transition: transform 0.3s;
+        }
+
+        .accordion-section.active .accordion-icon {
+            transform: rotate(45deg);
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .accordion-section.active .accordion-content {
+            max-height: 500px;
+            padding-bottom: 20px;
+        }
+
+        .accordion-content p {
+            font-size: 13px;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 10px;
+        }
+
+        /* Styled With Section */
+        .styled-with {
+            padding: 80px 5%;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .styled-with h2 {
+            text-align: center;
+            font-size: 28px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 60px;
+            font-weight: 700;
+        }
+
+        .styled-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+        }
+
+        .styled-item {
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .styled-item:hover {
+            transform: translateY(-10px);
+        }
+
+        .styled-image {
+            width: 100%;
+            aspect-ratio: 3/4;
+            background-color: #0a0a0a;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .styled-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .styled-item:hover .styled-image img {
+            transform: scale(1.05);
+        }
+
+        .styled-name {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .styled-price {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 60px;
+        }
+
+        .back-link a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: opacity 0.3s;
+        }
+
+        .back-link a:hover {
+            opacity: 0.6;
+        }
+
+        /* Footer */
+        footer {
+            background-color: #0a0a0a;
+            padding: 60px 5%;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+        }
+
+        .footer-section h4 {
+            color: #fff;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .footer-section a {
+            display: block;
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none;
+            font-size: 13px;
+            margin-bottom: 10px;
+            transition: color 0.3s;
+        }
+
+        .footer-section a:hover {
+            color: #fff;
+        }
+
+        /* Responsividade */
+        @media (max-width: 1024px) {
+            nav.desktop-nav {
+                display: none;
+            }
+
+            .hamburger {
+                display: flex;
+            }
+
+            .product-container {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .styled-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 15px 20px;
+            }
+
+            .logo {
+                font-size: 20px;
+                position: absolute;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+
+            .product-container {
+                margin-top: 70px;
+                padding: 30px 20px;
+            }
+
+            .product-title {
+                font-size: 24px;
+            }
+
+            .styled-with {
+                padding: 60px 20px;
+            }
+
+            .cart-count {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .thumbnail-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .styled-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="hamburger" id="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <div class="logo" onclick="window.location.href='index.html'">PRISMA</div>
+        <nav class="desktop-nav">
+            <a href="index.html">Home</a>
+            <a href="loja.html">Loja</a>
+            <a href="collections.html">Coleções</a>
+            <a href="looks.html">Looks</a>
+            <a href="cursos.html">Cursos</a>
+        </nav>
+        <div class="cart">
+            <svg class="cart-icon" viewBox="0 0 512 512" fill="currentColor">
+                <path d="M454.65,169.4A31.82,31.82,0,0,0,432,160H352V144a96,96,0,0,0-192,0v16H80a32,32,0,0,0-32,32V448a32,32,0,0,0,32,32H432a32,32,0,0,0,32-32V192A31.82,31.82,0,0,0,454.65,169.4ZM192,144a64,64,0,0,1,128,0v16H192ZM432,448H80V192h80v24a16,16,0,0,0,32,0V192H320v24a16,16,0,0,0,32,0V192h80Z"/>
+            </svg>
+            <span class="cart-count">(0)</span>
+        </div>
+    </header>
+
+    <!-- Menu Mobile -->
+    <nav class="mobile-menu" id="mobileMenu">
+        <a href="index.html">Home</a>
+        <a href="loja.html">Loja</a>
+        <a href="collections.html">Coleções</a>
+        <a href="looks.html">Looks</a>
+        <a href="cursos.html">Cursos</a>
+    </nav>
+
+    <!-- Product Container -->
+    <div class="product-container">
+        <!-- Product Gallery -->
+        <div class="product-gallery">
+            <div class="main-image">
+                <img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=800&h=1000&fit=crop" alt="Vestido Longo Preto" id="mainImage">
+            </div>
+            <div class="thumbnail-grid">
+                <div class="thumbnail" onclick="changeImage('https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=800&h=1000&fit=crop')">
+                    <img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=300&h=400&fit=crop" alt="Vista 1">
+                </div>
+                <div class="thumbnail" onclick="changeImage('https://images.unsplash.com/photo-1539008835657-9e8e9680c956?w=800&h=1000&fit=crop')">
+                    <img src="https://images.unsplash.com/photo-1539008835657-9e8e9680c956?w=300&h=400&fit=crop" alt="Vista 2">
+                </div>
+                <div class="thumbnail" onclick="changeImage('https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?w=800&h=1000&fit=crop')">
+                    <img src="https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?w=300&h=400&fit=crop" alt="Vista 3">
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Info -->
+        <div class="product-info">
+            <h1 class="product-title">Vestido Longo Preto</h1>
+            <p class="product-price">R$ 450</p>
+
+            <div class="product-detail">
+                <p class="detail-label">Estilo</p>
+                <p class="detail-value">VESTIDO-LNX-2024-001</p>
+            </div>
+
+            <div class="product-detail">
+                <p class="detail-label">Cor</p>
+                <p class="detail-value">PRETO</p>
+            </div>
+
+            <div class="size-selection">
+                <div class="size-label">
+                    <span>Tamanho (BR):</span>
+                    <span class="size-guide">Guia de tamanhos</span>
+                </div>
+                <div class="size-options">
+                    <button class="size-option">P</button>
+                    <button class="size-option">M</button>
+                    <button class="size-option">G</button>
+                    <button class="size-option">GG</button>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn-primary">Adicionar à Sacola</button>
+                <button class="btn-secondary">Encontrar na Boutique</button>
+            </div>
+
+            <!-- Accordion Sections -->
+            <div class="accordion-section">
+                <div class="accordion-header">
+                    <span>Detalhes</span>
+                    <span class="accordion-icon">+</span>
+                </div>
+                <div class="accordion-content">
+                    <p>100% Tecido Premium</p>
+                    <p>Comprimento: 120cm</p>
+                    <p>Manga longa</p>
+                    <p>Fecho com zíper lateral</p>
+                    <p>Decote redondo</p>
+                    <p>Modelagem ajustada</p>
+                    <p>Forro interno</p>
+                    <p>Acabamento em costura dupla</p>
+                </div>
+            </div>
+
+            <div class="accordion-section">
+                <div class="accordion-header">
+                    <span>Descrição</span>
+                    <span class="accordion-icon">+</span>
+                </div>
+                <div class="accordion-content">
+                    <p>Vestido longo elegante, perfeito para ocasiões especiais. Confeccionado em tecido premium com caimento impecável, este vestido combina sofisticação e conforto.</p>
+                    <p>O design minimalista e atemporal garante versatilidade, podendo ser usado em diferentes eventos. A modelagem valoriza a silhueta feminina enquanto proporciona liberdade de movimento.</p>
+                </div>
+            </div>
+
+            <div class="accordion-section">
+                <div class="accordion-header">
+                    <span>Envio & Devoluções</span>
+                    <span class="accordion-icon">+</span>
+                </div>
+                <div class="accordion-content">
+                    <p>Envio grátis para compras acima de R$ 300</p>
+                    <p>Entrega em até 7 dias úteis</p>
+                    <p>Devolução grátis em até 30 dias</p>
+                    <p>Troca facilitada nas nossas boutiques</p>
+                </div>
+            </div>
+
+            <div class="accordion-section">
+                <div class="accordion-header">
+                    <span>Atendimento ao Cliente</span>
+                    <span class="accordion-icon">+</span>
+                </div>
+                <div class="accordion-content">
+                    <p>WhatsApp: (11) 99999-9999</p>
+                    <p>Email: contato@prisma.com.br</p>
+                    <p>Horário: Seg-Sex 9h às 18h</p>
+                    <p>Chat online disponível</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Styled With Section -->
+    <section class="styled-with">
+        <h2>Complete o Look</h2>
+        <div class="styled-grid">
+            <div class="styled-item">
+                <div class="styled-image">
+                    <img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=400&h=500&fit=crop" alt="Jaqueta Couro">
+                </div>
+                <p class="styled-name">Jaqueta de Couro</p>
+                <p class="styled-price">R$ 890</p>
+            </div>
+            <div class="styled-item">
+                <div class="styled-image">
+                    <img src="https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?w=400&h=500&fit=crop" alt="Bota Alta">
+                </div>
+                <p class="styled-name">Bota Alta Preta</p>
+                <p class="styled-price">R$ 650</p>
+            </div>
+            <div class="styled-item">
+                <div class="styled-image">
+                    <img src="https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=400&h=500&fit=crop" alt="Bolsa">
+                </div>
+                <p class="styled-name">Bolsa Estruturada</p>
+                <p class="styled-price">R$ 520</p>
+            </div>
+        </div>
+        <div class="back-link">
+            <a href="loja.html">← Voltar para a Loja</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>Loja</h4>
+                <a href="#acessorios">Acessórios</a>
+                <a href="#bolsas">Bolsas</a>
+                <a href="#roupas">Roupas</a>
+                <a href="#sapatos">Sapatos</a>
+            </div>
+            <div class="footer-section">
+                <h4>Suporte</h4>
+                <a href="#contato">Contato</a>
+                <a href="#faq">FAQ</a>
+                <a href="#trocas">Trocas e Devoluções</a>
+                <a href="#envio">Informações de Envio</a>
+            </div>
+            <div class="footer-section">
+                <h4>Empresa</h4>
+                <a href="#sobre">Sobre Nós</a>
+                <a href="#sustentabilidade">Sustentabilidade</a>
+                <a href="#carreiras">Carreiras</a>
+            </div>
+            <div class="footer-section">
+                <h4>Legal</h4>
+                <a href="#privacidade">Privacidade</a>
+                <a href="#termos">Termos de Uso</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Menu Hambúrguer
+        const hamburger = document.getElementById('hamburger');
+        const mobileMenu = document.getElementById('mobileMenu');
+
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            mobileMenu.classList.toggle('active');
+        });
+
+        const menuLinks = mobileMenu.querySelectorAll('a');
+        menuLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                hamburger.classList.remove('active');
+                mobileMenu.classList.remove('active');
+            });
+        });
+
+        document.addEventListener('click', (e) => {
+            if (mobileMenu.classList.contains('active') && 
+                !mobileMenu.contains(e.target) && 
+                !hamburger.contains(e.target)) {
+                hamburger.classList.remove('active');
+                mobileMenu.classList.remove('active');
+            }
+        });
+
+        // Trocar imagem principal
+        function changeImage(src) {
+            document.getElementById('mainImage').src = src;
+        }
+
+        // Seleção de tamanho
+        document.querySelectorAll('.size-option').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.size-option').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+            });
+        });
+
+        // Accordion
+        document.querySelectorAll('.accordion-section').forEach(section => {
+            const header = section.querySelector('.accordion-header');
+            header.addEventListener('click', () => {
+                section.classList.toggle('active');
+            });
+        });
+    </script>
+</body>
+</html>

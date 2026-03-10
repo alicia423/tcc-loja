@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cursos - Prisma</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #000;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background-color: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            font-size: 24px;
+            color: #fff;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        nav.desktop-nav {
+            display: flex;
+            gap: 30px;
+        }
+
+        nav.desktop-nav a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: opacity 0.3s;
+        }
+
+        nav.desktop-nav a:hover {
+            opacity: 0.6;
+        }
+
+        /* Ajuste no Header para permitir centralização absoluta da Nav */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 40px;
+    background-color: rgba(0, 0, 0, 0.95);
+    backdrop-filter: blur(10px);
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 1000;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Centralização real da Nav Desktop */
+nav.desktop-nav {
+    display: flex;
+    gap: 30px;
+    position: absolute; /* Remove do fluxo normal para ignorar os vizinhos */
+    left: 50%;         /* Move para o meio da tela */
+    transform: translateX(-50%); /* Ajusta o ponto de ancoragem para o centro exato */
+}
+
+        .cart {
+            color: #fff;
+            cursor: pointer;
+            transition: opacity 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cart:hover {
+            opacity: 0.6;
+        }
+
+        .cart-icon {
+            width: 24px;
+            height: 24px;
+        }
+
+        .cart-count {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Menu Hambúrguer */
+        .hamburger {
+            cursor: pointer;
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .hamburger span {
+            width: 25px;
+            height: 2px;
+            background-color: #fff;
+            transition: all 0.3s ease;
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(7px, 7px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -7px);
+        }
+
+        /* Menu Mobile */
+        .mobile-menu {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background-color: rgba(0, 0, 0, 0.98);
+            z-index: 999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .mobile-menu.active {
+            display: flex;
+        }
+
+        .mobile-menu a {
+            color: #fff;
+            font-size: 28px;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: opacity 0.3s;
+        }
+
+        .mobile-menu a:hover {
+            opacity: 0.6;
+        }
+
+        /* Hero Section */
+        .page-hero {
+            margin-top: 70px;
+            height: 70vh;
+            min-height: 500px;
+            background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('banner1.jpg');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .page-hero h1 {
+            font-size: clamp(48px, 8vw, 80px);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            margin-bottom: 20px;
+            animation: fadeInUp 1s ease;
+        }
+
+        .page-hero p {
+            font-size: clamp(16px, 2vw, 20px);
+            letter-spacing: 2px;
+            max-width: 600px;
+            opacity: 0.9;
+            animation: fadeInUp 1s ease 0.2s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Intro Section */
+        .intro-section {
+            padding: 80px 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .intro-section h2 {
+            font-size: clamp(32px, 5vw, 48px);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 30px;
+        }
+
+        .intro-section p {
+            font-size: 18px;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.8);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Courses Grid */
+        .courses-section {
+            padding: 80px 5%;
+            background-color: #0a0a0a;
+        }
+
+        .courses-section h2 {
+            text-align: center;
+            font-size: clamp(32px, 5vw, 48px);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 60px;
+        }
+
+        .courses-grid {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 40px;
+        }
+
+        .course-card {
+            background-color: #1a1a1a;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            transition: transform 0.3s, border-color 0.3s;
+            cursor: pointer;
+        }
+
+        .course-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .course-image-wrapper {
+            position: relative;
+            width: 100%;
+            padding-bottom: 60%;
+            overflow: hidden;
+            background-color: #000;
+        }
+
+        .course-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(10%);
+            transition: transform 0.5s;
+        }
+
+        .course-card:hover .course-image {
+            transform: scale(1.1);
+        }
+
+        .course-badge {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background-color: #fff;
+            color: #000;
+            padding: 6px 14px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+        }
+
+        .course-content {
+            padding: 30px;
+        }
+
+        .course-category {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+        }
+
+        .course-title {
+            font-size: 24px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+
+        .course-description {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 15px;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .course-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .course-duration {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .course-price {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .course-cta {
+            display: inline-block;
+            padding: 12px 30px;
+            background-color: transparent;
+            color: #fff;
+            text-decoration: none;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+            border: 2px solid #fff;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .course-cta:hover {
+            background-color: #fff;
+            color: #000;
+        }
+
+        /* Featured Course */
+        .featured-course {
+            padding: 100px 5%;
+            background-color: #000;
+        }
+
+        .featured-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .featured-image {
+            width: 100%;
+            height: 600px;
+            object-fit: cover;
+            filter: grayscale(5%);
+        }
+
+        .featured-text h2 {
+            font-size: clamp(36px, 5vw, 56px);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+            line-height: 1.1;
+        }
+
+        .featured-tag {
+            display: inline-block;
+            background-color: #fff;
+            color: #000;
+            padding: 6px 16px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .featured-text p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        .featured-cta {
+            display: inline-block;
+            padding: 18px 50px;
+            background-color: #fff;
+            color: #000;
+            text-decoration: none;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+            border: 2px solid #fff;
+            transition: all 0.3s;
+        }
+
+        .featured-cta:hover {
+            background-color: transparent;
+            color: #fff;
+        }
+
+        /* Instructors Section */
+        .instructors-section {
+            padding: 100px 5%;
+            background-color: #000;
+        }
+
+        .instructors-section h2 {
+            text-align: center;
+            font-size: clamp(32px, 5vw, 48px);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 80px;
+        }
+
+        .instructor-item {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+
+        .instructor-image-wrapper {
+            position: relative;
+            width: 100%;
+            padding-bottom: 125%;
+            overflow: hidden;
+            background-color: #1a1a1a;
+        }
+
+        .instructor-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(10%);
+            transition: transform 0.6s ease;
+        }
+
+        .instructor-item:hover .instructor-image {
+            transform: scale(1.05);
+        }
+
+        .instructor-content {
+            padding: 0 20px;
+        }
+
+        .instructor-badge {
+            display: inline-block;
+            background-color: #fff;
+            color: #000;
+            padding: 6px 16px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .instructor-content h3 {
+            font-size: clamp(32px, 4vw, 48px);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+            line-height: 1.2;
+        }
+
+        .instructor-role {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 30px;
+        }
+
+        .instructor-bio {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        /* Footer */
+        footer {
+            background-color: #0a0a0a;
+            padding: 60px 5%;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+        }
+
+        .footer-section h4 {
+            color: #fff;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .footer-section a {
+            display: block;
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none;
+            font-size: 13px;
+            margin-bottom: 10px;
+            transition: color 0.3s;
+        }
+
+        .footer-section a:hover {
+            color: #fff;
+        }
+
+        /* Responsividade */
+        @media (max-width: 1024px) {
+            nav.desktop-nav {
+                display: none;
+            }
+
+            .hamburger {
+                display: flex;
+            }
+
+            .courses-grid {
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            }
+
+            .featured-content {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .instructor-item {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .instructor-content {
+                padding: 0;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 15px 20px;
+            }
+
+            .logo {
+                font-size: 20px;
+                position: absolute;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+
+            .page-hero {
+                height: 60vh;
+                min-height: 400px;
+            }
+
+            .intro-section {
+                padding: 60px 20px;
+            }
+
+            .courses-section {
+                padding: 60px 20px;
+            }
+
+            .courses-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            .featured-course {
+                padding: 60px 20px;
+            }
+
+            .featured-image {
+                height: 400px;
+            }
+
+            .cart-count {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+
+            .course-content {
+                padding: 25px;
+            }
+        }
+
+        /*Carrinho*/
+        /* Cart Sidebar */
+.cart-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s;
+    z-index: 1500;
+}
+
+.cart-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.cart-sidebar {
+    position: fixed;
+    top: 0;
+    right: -420px;
+    width: 380px;
+    height: 100vh;
+    background: #0a0a0a;
+    z-index: 1600;
+    display: flex;
+    flex-direction: column;
+    transition: right .4s ease;
+    border-left: 1px solid rgba(255,255,255,.1);
+}
+
+.cart-sidebar.active {
+    right: 0;
+}
+
+.cart-header {
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,.1);
+}
+
+.cart-header h3 {
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: 14px;
+}
+
+.close-cart {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 26px;
+    cursor: pointer;
+}
+
+.cart-items {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+}
+
+.cart-item {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.cart-item img {
+    width: 70px;
+    height: 90px;
+    object-fit: cover;
+    background: #e5e5e5;
+}
+
+.cart-item-info {
+    font-size: 12px;
+}
+
+.cart-item-info h4 {
+    text-transform: uppercase;
+    font-size: 11px;
+    margin-bottom: 6px;
+}
+
+.cart-item-info span {
+    opacity: .6;
+}
+
+.cart-footer {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-top: 1px solid rgba(255,255,255,.1);
+}
+
+.cart-btn {
+    width: 100%;
+    padding: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.cart-btn.primary {
+    background: #fff;
+    color: #000;
+    border: none;
+}
+
+.cart-btn.secondary {
+    background: transparent;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.4);
+}
+
+    </style>
+    <script src="../cart.js" defer></script>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="hamburger" id="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+       <div class="logo" onclick="window.location.href='../index.html'">PRISMA</div>
+        <nav class="desktop-nav">
+            <a href="../Produtos/loja.html">Loja</a>
+            <a href="../Looks/looks.html">Looks</a>
+            <a href="cursos.html">Cursos</a>
+        </nav>
+        <div class="cart">
+            <svg class="cart-icon" viewBox="0 0 512 512" fill="currentColor">
+                <path d="M454.65,169.4A31.82,31.82,0,0,0,432,160H352V144a96,96,0,0,0-192,0v16H80a32,32,0,0,0-32,32V448a32,32,0,0,0,32,32H432a32,32,0,0,0,32-32V192A31.82,31.82,0,0,0,454.65,169.4ZM192,144a64,64,0,0,1,128,0v16H192ZM432,448H80V192h80v24a16,16,0,0,0,32,0V192H320v24a16,16,0,0,0,32,0V192h80Z"/>
+            </svg>
+            <span class="cart-count">(0)</span>
+        </div>
+        
+    </header>
+
+    <!-- Menu Mobile -->
+    <nav class="mobile-menu" id="mobileMenu">
+        <a href="../Produtos/loja.html">Loja</a>
+        <a href="./Looks/looks.html">Looks</a>
+        <a href="./Cursos/cursos.html">Cursos</a>
+        <a href="../sobre.html">Sobre</a>
+    </nav>
+
+    <!-- Hero -->
+    <section class="page-hero">
+        <h1>Cursos de Moda</h1>
+        <p>Aprenda com especialistas e transforme sua paixão por moda em carreira</p>
+    </section>
+
+    <!-- Intro -->
+    <section class="intro-section">
+        <h2>Desenvolva Suas Habilidades</h2>
+        <p>Nossa plataforma oferece cursos exclusivos ministrados por profissionais renomados da indústria da moda. Aprenda técnicas avançadas, tendências do mercado e desenvolva seu estilo único.</p>
+    </section>
+
+    <!-- Featured Course -->
+    <section class="featured-course">
+        <div class="featured-content">
+            <img src="banner2.jpg" alt="Curso Destaque" class="featured-image">
+            <div class="featured-text">
+                <span class="featured-tag">Novo Curso</span>
+                <h2>Styling Profissional</h2>
+                <p>Aprenda a criar looks incríveis e desenvolva sua carreira como personal stylist. Curso completo com certificação, abordando desde fundamentos até estratégias avançadas de styling.</p>
+                <p>Inclui: Material complementar, mentoria individual e acesso vitalício à plataforma.</p>
+                <a href="#" class="featured-cta">Inscrever-se Agora</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Courses Grid -->
+    <section class="courses-section">
+        <h2>Nossos Cursos</h2>
+        <div class="courses-grid">
+
+            <div class="course-card">
+                <div class="course-image-wrapper">
+                    <img src="download (17).jpg" alt="Curso 4" class="course-image">
+                </div>
+                <div class="course-content">
+                    <p class="course-category">Técnico</p>
+                    <h3 class="course-title">Modelagem e Corte</h3>
+                    <p class="course-description">Aprenda técnicas profissionais de modelagem, corte e costura para criar suas próprias peças.</p>
+                    <div class="course-info">
+                        <span class="course-duration">10 Semanas</span>
+                        <span class="course-price">R$ 597</span>
+                    </div>
+                    <a href="#" class="course-cta">Ver Detalhes</a>
+                </div>
+            </div>
+
+            <div class="course-card">
+                <div class="course-image-wrapper">
+                    <img src="banner4.jpg" alt="Curso 5" class="course-image">
+                    <span class="course-badge">Popular</span>
+                </div>
+                <div class="course-content">
+                    <p class="course-category">Tendências</p>
+                    <h3 class="course-title">Fashion Forecast</h3>
+                    <p class="course-description">Entenda como identificar e prever tendências de moda para se destacar no mercado.</p>
+                    <div class="course-info">
+                        <span class="course-duration">5 Semanas</span>
+                        <span class="course-price">R$ 347</span>
+                    </div>
+                    <a href="#" class="course-cta">Ver Detalhes</a>
+                </div>
+            </div>
+
+            <div class="course-card">
+                <div class="course-image-wrapper">
+                    <img src="banner1.1.jpg" alt="Curso 6" class="course-image">
+                </div>
+                <div class="course-content">
+                    <p class="course-category">Sustentabilidade</p>
+                    <h3 class="course-title">Moda Sustentável</h3>
+                    <p class="course-description">Explore práticas sustentáveis na moda e aprenda a criar coleções eco-friendly.</p>
+                    <div class="course-info">
+                        <span class="course-duration">6 Semanas</span>
+                        <span class="course-price">R$ 397</span>
+                    </div>
+                    <a href="#" class="course-cta">Ver Detalhes</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Instructor -->
+    <section class="instructors-section">
+        <h2>Conheça a Professora</h2>
+        
+        <div class="instructor-item">
+            <div class="instructor-image-wrapper">
+                <img src="banner1.jpg" alt="Mariana Silva" class="instructor-image">
+            </div>
+            <div class="instructor-content">
+                <span class="instructor-badge"></span>
+                <h3>Mel Soules</h3>
+                <p class="instructor-role">Diretora Criativa e Gestora de Costura | Prisma Ateliê</p>
+                <p class="instructor-bio">Professora e Gestora Criativa da Prisma Ateliê, com atuação voltada à transformação de ideias em peças autorais e criativas. Especialista na condução completa dos processos de produção, unindo técnica, estética e identidade cultural no desenvolvimento de moda.</p>
+                <p class="instructor-bio">Responsável pelo desenvolvimento de peças do conceito à finalização, coordenando modelagem, corte, costura e processos produtivos. Atua também na formação de alunos, aplicando técnicas criativas conectadas à identidade cultural.</p>
+                <p class="instructor-bio">Gerar identificação através da moda, capacitando alunos a aplicarem novas técnicas dentro da sua própria realidade cultural, fortalecendo criatividade, autonomia e visão de mercado.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>Loja</h4>
+                <a href="#acessorios">Acessórios</a>
+                <a href="#bolsas">Bolsas</a>
+                <a href="#roupas">Roupas</a>
+                <a href="#sapatos">Sapatos</a>
+            </div>
+            <div class="footer-section">
+                <h4>Cursos</h4>
+                <a href="#todos">Todos os Cursos</a>
+                <a href="#design">Design de Moda</a>
+                <a href="#styling">Styling</a>
+                <a href="#negocios">Negócios</a>
+            </div>
+            <div class="footer-section">
+                <h4>Suporte</h4>
+                <a href="#contato">Contato</a>
+                <a href="#faq">FAQ</a>
+                <a href="#ajuda">Central de Ajuda</a>
+            </div>
+            <div class="footer-section">
+                <h4>Legal</h4>
+                <a href="#privacidade">Privacidade</a>
+                <a href="#termos">Termos de Uso</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Menu Hambúrguer
+        const hamburger = document.getElementById('hamburger');
+        const mobileMenu = document.getElementById('mobileMenu');
+
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            mobileMenu.classList.toggle('active');
+        });
+
+        const menuLinks = mobileMenu.querySelectorAll('a');
+        menuLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                hamburger.classList.remove('active');
+                mobileMenu.classList.remove('active');
+            });
+        });
+
+        // Fechar menu ao clicar fora
+        document.addEventListener('click', (e) => {
+            if (mobileMenu.classList.contains('active') && 
+                !mobileMenu.contains(e.target) && 
+                !hamburger.contains(e.target)) {
+                hamburger.classList.remove('active');
+                mobileMenu.classList.remove('active');
+            }
+        });
+    </script>
+    <!-- Carrinho Sidebar -->
+<div class="cart-overlay" id="cartOverlay"></div>
+
+<aside class="cart-sidebar" id="cartSidebar">
+    <div class="cart-header">
+        <h3>Carrinho</h3>
+        <button class="close-cart" id="closeCart">×</button>
+    </div>
+
+    <div class="cart-items" id="cartItems"></div>
+
+    <div class="cart-footer">
+        <a href="../index.html" class="cart-btn secondary" style="text-decoration: none; display: flex; justify-content: center; align-items: center;">
+                Continuar Comprando
+            </a>
+        <div>
+            <a href="../Produtos/checkout.html" class="cart-btn primary" style="text-decoration: none; display: flex; justify-content: center; align-items: center;">
+                Finalizar pedido
+            </a>
+    </div>
+</aside>
+</body>
+</html>

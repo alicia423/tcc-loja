@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Prisma</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #000;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px 40px;
+            background-color: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            font-size: 24px;
+            color: #fff;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        /*Forma de Pagamentos*/
+
+        .payment-icons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+.payment-icons img {
+    height: 26px;
+    opacity: 0.85;
+    transition: opacity 0.3s, transform 0.3s;
+}
+
+.payment-icons img:hover {
+    opacity: 1;
+    transform: scale(1.05);
+}
+
+
+        /* Main Content */
+        .checkout-container {
+            max-width: 600px;
+            margin: 100px auto 60px;
+            padding: 0 20px;
+        }
+
+        .checkout-title {
+            font-size: 32px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .checkout-subtitle {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        /* Shipping Section */
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+
+        .btn-primary {
+            background-color: rgba(139, 69, 85, 0.9);
+            color: #fff;
+            border: none;
+            padding: 14px 30px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background-color: rgba(139, 69, 85, 1);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 14px 30px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .btn-secondary:hover {
+            background-color: #fff;
+            color: #000;
+            border-color: #fff;
+        }
+
+        /* Discount and Code Sections */
+        .input-group {
+            margin-bottom: 30px;
+        }
+
+        .input-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-field {
+            flex: 1;
+            background-color: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            padding: 12px 15px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .input-field::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .btn-add {
+            background-color: rgba(139, 69, 85, 0.9);
+            color: #fff;
+            border: none;
+            padding: 12px 25px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .btn-add:hover {
+            background-color: rgba(139, 69, 85, 1);
+        }
+
+        /* Price Summary */
+        .price-summary {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 25px;
+            margin-top: 30px;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .price-label {
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 13px;
+        }
+
+        .price-value {
+            color: #fff;
+            font-weight: 500;
+        }
+
+        .price-row.total {
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .price-row.total .price-label {
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .price-row.total .price-value {
+            color: rgba(139, 69, 85, 1);
+            font-size: 18px;
+        }
+
+        /* Note */
+        .note {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+            text-align: center;
+            margin: 30px 0;
+            font-style: italic;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            margin-top: 40px;
+        }
+
+        .btn-checkout {
+            background-color: rgba(139, 69, 85, 0.9);
+            color: #fff;
+            border: none;
+            padding: 16px 30px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 700;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .btn-checkout:hover {
+            background-color: rgba(139, 69, 85, 1);
+            transform: translateY(-2px);
+        }
+
+        /* Contact Section */
+        .contact-section {
+            text-align: center;
+            margin-top: 60px;
+            padding-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .contact-title {
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 20px;
+        }
+
+        .contact-email {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-size: 14px;
+            margin-bottom: 15px;
+            transition: color 0.3s;
+        }
+
+        .contact-email:hover {
+            color: #fff;
+        }
+
+        .email-icon {
+            width: 20px;
+            height: 20px;
+            fill: rgba(139, 69, 85, 1);
+        }
+
+        .contact-hours {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+            line-height: 1.8;
+        }
+
+        .payment-title {
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header {
+                padding: 15px 20px;
+            }
+
+            .logo {
+                font-size: 20px;
+            }
+
+            .checkout-container {
+                margin-top: 80px;
+            }
+
+            .checkout-title {
+                font-size: 28px;
+            }
+
+            .input-wrapper {
+                flex-direction: column;
+            }
+
+            .btn-add {
+                width: 100%;
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="logo" onclick="window.location.href='../index.html'">PRISMA</div>
+    </header>
+
+    <!-- Checkout Content -->
+    <div class="checkout-container">
+        <h1 class="checkout-title">Entrega</h1>
+        <p class="checkout-subtitle">
+            Veja as opções de entrega para seus itens,<br>
+            com todos os prazos e valores.
+        </p>
+
+        <!-- Shipping Section -->
+        <div class="section">
+            <button class="btn-primary">CALCULAR</button>
+            <button class="btn-secondary">Compartilhar carrinho</button>
+        </div>
+
+        <!-- Discount Coupon -->
+        <div class="input-group">
+            <label class="input-label">Cupom de Desconto</label>
+            <div class="input-wrapper">
+                <input type="text" class="input-field" placeholder="">
+                <button class="btn-add">ADICIONAR</button>
+            </div>
+        </div>
+
+        <!-- Seller Code -->
+        <div class="input-group">
+            <label class="input-label">Código de Vendedora</label>
+            <div class="input-wrapper">
+                <input type="text" class="input-field" placeholder="Código">
+                <button class="btn-add">ADICIONAR</button>
+            </div>
+        </div>
+
+        <!-- Price Summary -->
+        <div class="price-summary">
+            <div class="price-row">
+                <span class="price-label">Subtotal</span>
+                <span class="price-value">R$ 358,00</span>
+            </div>
+            <div class="price-row total">
+                <span class="price-label">Total</span>
+                <span class="price-value">R$ 358,00</span>
+            </div>
+        </div>
+
+        <!-- Note -->
+        <p class="note">
+            *Os produtos adicionados na sacola de compras não estão reservados.
+        </p>
+
+        <!-- Action Buttons -->
+<div class="action-buttons">
+    <a href="../index.html" class="btn-secondary" style="text-decoration: none; display: flex; justify-content: center; align-items: center; text-align: center; margin-bottom: 15px;">
+        ESCOLHER MAIS PRODUTOS
+    </a>
+    
+    <button class="btn-checkout">FECHAR PEDIDO</button>
+</div>
+
+        <!-- Contact Section -->
+        <div class="contact-section">
+            <h3 class="contact-title">Atendimento</h3>
+            <a href="mailto:contato@prisma.com.br" class="contact-email">
+                <svg class="email-icon" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                </svg>
+                contato@prisma.com.br
+            </a>
+            <div class="contact-hours">
+                Segunda à Quinta: 09h às 13h e 14h às 17h30<br>
+                Sexta: 09h às 13h e 14h às 16h30
+            </div>
+
+            <h3 class="payment-title">Formas de Pagamento</h3>
+        </div>
+    </div>
+    <div class="payment-icons">
+    <img src="pix-1.jpeg" alt="Pix">
+    <img src="visa.png" alt="Visa">
+    <img src="Mastercard.png" alt="Mastercard">
+    <img src="elo.png" alt="Elo">
+</div>
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const cart = JSON.parse(localStorage.getItem('prisma_cart')) || [];
+        const subtotalElement = document.querySelector('.price-row:not(.total) .price-value');
+        const totalElement = document.querySelector('.price-row.total .price-value');
+        
+        let total = 0;
+        cart.forEach(item => {
+            total += item.price * item.quantity;
+        });
+
+        // Atualiza os valores na tela
+        const formattedTotal = `€ ${total.toFixed(2)}`; 
+        if(subtotalElement) subtotalElement.innerText = formattedTotal;
+        if(totalElement) totalElement.innerText = formattedTotal;
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Looks - Prisma</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #000;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background-color: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            font-size: 24px;
+            color: #fff;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: inherit;
+        }
+        .logoo {
+            color: #fff;
+            text-decoration: none;
+        }
+        nav.desktop-nav {
+            display: flex;
+            gap: 30px;
+        }
+
+        nav.desktop-nav a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: opacity 0.3s;
+        }
+
+        nav.desktop-nav a:hover {
+            opacity: 0.6;
+        }
+
+        /* Ajuste no Header para permitir centralização absoluta da Nav */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 40px;
+    background-color: rgba(0, 0, 0, 0.95);
+    backdrop-filter: blur(10px);
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 1000;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Centralização real da Nav Desktop */
+nav.desktop-nav {
+    display: flex;
+    gap: 30px;
+    position: absolute; /* Remove do fluxo normal para ignorar os vizinhos */
+    left: 50%;         /* Move para o meio da tela */
+    transform: translateX(-50%); /* Ajusta o ponto de ancoragem para o centro exato */
+}
+
+
+        .cart {
+            color: #fff;
+            cursor: pointer;
+            transition: opacity 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cart:hover {
+            opacity: 0.6;
+        }
+
+        .cart-icon {
+            width: 24px;
+            height: 24px;
+        }
+
+        .cart-count {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Menu Hambúrguer */
+        .hamburger {
+            cursor: pointer;
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .hamburger span {
+            width: 25px;
+            height: 2px;
+            background-color: #fff;
+            transition: all 0.3s ease;
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(7px, 7px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -7px);
+        }
+
+        /* Menu Mobile */
+        .mobile-menu {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background-color: rgba(0, 0, 0, 0.98);
+            z-index: 999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .mobile-menu.active {
+            display: flex;
+        }
+
+        .mobile-menu a {
+            color: #fff;
+            font-size: 28px;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: opacity 0.3s;
+        }
+
+        .mobile-menu a:hover {
+            opacity: 0.6;
+        }
+
+        /* Hero Section */
+        .page-hero {
+            margin-top: 70px;
+            height: 60vh;
+            min-height: 400px;
+            background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('original.jpg');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .page-hero h1 {
+            font-size: clamp(48px, 8vw, 80px);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            animation: fadeInUp 1s ease;
+        }
+
+        .page-hero {
+    margin-top: 70px;
+    height: 60vh;
+    min-height: 400px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+}
+
+.page-hero img {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.6); /* Mantém o efeito de escurecer para ler o texto */
+}
+
+/* Lógica igual ao index.html */
+.page-hero .mobile-img {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .page-hero .desktop-img {
+        display: none;
+    }
+    .page-hero .mobile-img {
+        display: block;
+    }
+}
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Filter Section */
+        .filter-section {
+            padding: 60px 5%;
+            text-align: center;
+            background-color: #0a0a0a;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 12px 30px;
+            background-color: transparent;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background-color: #fff;
+            color: #000;
+            border-color: #fff;
+        }
+
+        /* Looks Grid */
+        .looks-section {
+            padding: 80px 5%;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .looks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 40px;
+        }
+
+        .look-card {
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+            background-color: #1a1a1a;
+        }
+
+        .look-image-wrapper {
+            position: relative;
+            width: 100%;
+            padding-bottom: 140%;
+            overflow: hidden;
+        }
+
+        .look-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(5%);
+            transition: transform 0.6s ease;
+        }
+
+        .look-card:hover .look-image {
+            transform: scale(1.1);
+        }
+
+        .look-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.9));
+            padding: 40px 25px 25px;
+            transform: translateY(100%);
+            transition: transform 0.4s ease;
+        }
+
+        .look-card:hover .look-overlay {
+            transform: translateY(0);
+        }
+
+        .look-category {
+            display: inline-block;
+            background-color: #fff;
+            color: #000;
+            padding: 4px 12px;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .look-title {
+            font-size: 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .look-description {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .look-cta {
+            display: inline-block;
+            padding: 10px 25px;
+            background-color: transparent;
+            color: #fff;
+            text-decoration: none;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+            border: 1px solid #fff;
+            transition: all 0.3s;
+        }
+
+        .look-cta:hover {
+            background-color: #fff;
+            color: #000;
+        }
+
+        /* Featured Look */
+        .featured-look {
+            margin-bottom: 80px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .featured-image {
+            width: 100%;
+            height: 700px;
+            object-fit: cover;
+            filter: grayscale(5%);
+        }
+
+        .featured-content {
+            padding: 0 40px;
+        }
+
+        .featured-tag {
+            display: inline-block;
+            background-color: #fff;
+            color: #000;
+            padding: 6px 16px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .featured-content h2 {
+            font-size: clamp(36px, 5vw, 56px);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 25px;
+            line-height: 1.1;
+        }
+
+        .featured-content p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 35px;
+        }
+
+        .featured-cta {
+            display: inline-block;
+            padding: 15px 40px;
+            background-color: #fff;
+            color: #000;
+            text-decoration: none;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+            border: 2px solid #fff;
+            transition: all 0.3s;
+        }
+
+        .featured-cta:hover {
+            background-color: transparent;
+            color: #fff;
+        }
+
+        /* Footer */
+        footer {
+            background-color: #0a0a0a;
+            padding: 60px 5%;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+        }
+
+        .footer-section h4 {
+            color: #fff;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .footer-section a {
+            display: block;
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none;
+            font-size: 13px;
+            margin-bottom: 10px;
+            transition: color 0.3s;
+        }
+
+        .footer-section a:hover {
+            color: #fff;
+        }
+
+        /* Responsividade */
+        @media (max-width: 1024px) {
+            nav.desktop-nav {
+                display: none;
+            }
+
+            .hamburger {
+                display: flex;
+            }
+
+            .looks-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+
+            .featured-look {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .featured-content {
+                padding: 0;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 15px 20px;
+            }
+
+            .logo {
+                font-size: 20px;
+                position: absolute;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+
+            .looks-section {
+                padding: 60px 20px;
+            }
+
+            .looks-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 25px;
+            }
+
+            .featured-image {
+                height: 500px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .looks-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /*Carrinho*/
+        /* Cart Sidebar */
+.cart-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s;
+    z-index: 1500;
+}
+
+.cart-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.cart-sidebar {
+    position: fixed;
+    top: 0;
+    right: -420px;
+    width: 380px;
+    height: 100vh;
+    background: #0a0a0a;
+    z-index: 1600;
+    display: flex;
+    flex-direction: column;
+    transition: right .4s ease;
+    border-left: 1px solid rgba(255,255,255,.1);
+}
+
+.cart-sidebar.active {
+    right: 0;
+}
+
+.cart-header {
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,.1);
+}
+
+.cart-header h3 {
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: 14px;
+}
+
+.close-cart {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 26px;
+    cursor: pointer;
+}
+
+.cart-items {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+}
+
+.cart-item {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.cart-item img {
+    width: 70px;
+    height: 90px;
+    object-fit: cover;
+    background: #e5e5e5;
+}
+
+.cart-item-info {
+    font-size: 12px;
+}
+
+.cart-item-info h4 {
+    text-transform: uppercase;
+    font-size: 11px;
+    margin-bottom: 6px;
+}
+
+.cart-item-info span {
+    opacity: .6;
+}
+
+.cart-footer {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-top: 1px solid rgba(255,255,255,.1);
+}
+
+.cart-btn {
+    width: 100%;
+    padding: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.cart-btn.primary {
+    background: #fff;
+    color: #000;
+    border: none;
+}
+
+.cart-btn.secondary {
+    background: transparent;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.4);
+}
+/*Hero*/
+
+.page-hero {
+    margin-top: 70px;
+    height: 60vh;
+    min-height: 400px;
+    /* O linear-gradient serve para escurecer a foto e dar leitura ao texto branco */
+    background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), 
+                url('banner1.jpg'); /* Verifique se o nome do arquivo está idêntico */
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+    </style>
+    <script src="../cart.js" defer></script>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="hamburger" id="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <div class="logo" onclick="window.location.href='../index.html'">PRISMA</div>
+        <nav class="desktop-nav">
+            <a href="../Produtos/loja.html">Loja</a>
+            <a href="../Looks/looks.html">Looks</a>
+            <a href="../Cursos/cursos.html">Cursos</a>
+        </nav>
+        <div class="cart">
+            <svg class="cart-icon" viewBox="0 0 512 512" fill="currentColor">
+                <path d="M454.65,169.4A31.82,31.82,0,0,0,432,160H352V144a96,96,0,0,0-192,0v16H80a32,32,0,0,0-32,32V448a32,32,0,0,0,32,32H432a32,32,0,0,0,32-32V192A31.82,31.82,0,0,0,454.65,169.4ZM192,144a64,64,0,0,1,128,0v16H192ZM432,448H80V192h80v24a16,16,0,0,0,32,0V192H320v24a16,16,0,0,0,32,0V192h80Z"/>
+            </svg>
+            <span class="cart-count">(0)</span>
+        </div>
+    </header>
+
+    <!-- Menu Mobile -->
+    <nav class="mobile-menu" id="mobileMenu">
+        <a href="../Produtos/loja.html">Loja</a>
+        <a href="looks.html">Looks</a>
+        <a href="../sobre.html">Sobre</a>
+    </nav>
+
+    <section class="page-hero">
+        <img src="banner1.png" alt="Looks Desktop" class="desktop-img">
+        <img src="../Produtos/banner1.png" class="mobile-img">
+    
+        <h1 style="position: relative; z-index: 5;">Looks</h1>
+    </section>
+    <!-- Filter -->
+    <section class="filter-section">
+        <div class="filter-buttons">
+            <button class="filter-btn active" data-filter="all">Todos</button>
+            <button class="filter-btn" data-filter="casual">Casual</button>
+            <button class="filter-btn" data-filter="elegante">alternativo</button>
+            <button class="filter-btn" data-filter="escritorio">Retrô</button>
+            <button class="filter-btn" data-filter="festa">Festa</button>
+        </div>
+    </section>
+
+    <!-- Looks -->
+    <section class="looks-section">
+        <!-- Featured Look -->
+        <div class="featured-look">
+            <img src="capa_principal.jpg" alt="Look Destaque" class="featured-image">
+            <div class="featured-content">
+                <span class="featured-tag">Look da Semana</span>
+                <h2>Power Dressing</h2>
+                <p>A combinação perfeita de sofisticação e confiança. Blazer estruturado com calça alfaiataria e acessórios minimalistas para um visual executivo impecável.</p>
+                <a href="#" class="featured-cta">Comprar Look Completo</a>
+            </div>
+        </div>
+
+        <!-- Looks Grid -->
+        <div class="looks-grid">
+            <div class="look-card" data-category="elegante">
+                <div class="look-image-wrapper">
+                    <img src="style_madrake.jpg" alt="Look Elegante" class="look-image">
+                </div>
+                <div class="look-overlay">
+                    <span class="look-category">Casual / Festa</span>
+                    <h3 class="look-title">Style mandrake</h3>
+                    <p class="look-description">O estilo mandrake é ligado ao funk e à cultura das periferias brasileiras. Traz conjuntos de tactel, camisetas de time ou marca, correntes e acessórios chamativos, além do corte disfarçado no cabelo — um visual que mistura ostentação, atitude e identidade urbana.</p>
+                    <a href="#" class="look-cta">Ver Detalhes</a>
+                </div>
+            </div>
+
+            <div class="look-card" data-category="casual">
+                <div class="look-image-wrapper">
+                    <img src="style_hiphop.jpg" alt="Look Casual" class="look-image">
+                </div>
+                <div class="look-overlay">
+                    <span class="look-category">Casual / Urbano</span>
+                    <h3 class="look-title">style hiphop</h3>
+                    <p class="look-description">O estilo hip-hop no Brasil traz peças largas e marcantes, como camisetas oversized, calças largas, moletons, bonés e tênis robustos, combinando conforto, atitude e identidade urbana.</p>
+                    <a href="#" class="look-cta">Ver Detalhes</a>
+                </div>
+            </div>
+
+            <div class="look-card" data-category="escritorio">
+                <div class="look-image-wrapper">
+                    <img src="style_-_vintage.jpg" alt="Look Escritório" class="look-image">
+                </div>
+                <div class="look-overlay">
+                    <span class="look-category">Casual / Fashion</span>
+                    <h3 class="look-title">style vintage</h3>
+                    <p class="look-description">O estilo vintage resgata tendências de décadas passadas, como anos 70, 80 e 90. Traz peças retrô, como calças flare, jaquetas antigas, estampas clássicas e modelagens marcantes, criando um visual nostálgico e cheio de personalidade.</p>
+                    <a href="#" class="look-cta">Ver Detalhes</a>
+                </div>
+            </div>
+
+            <div class="look-card" data-category="festa">
+                <div class="look-image-wrapper">
+                    <img src="style_drag.jpg" alt="Look Festa" class="look-image">
+                </div>
+                <div class="look-overlay">
+                    <span class="look-category">Performance / Artístico</span>
+                    <h3 class="look-title">style drag</h3>
+                    <p class="look-description">O estilo drag é extravagante, artístico e cheio de personalidade. Traz roupas glamourosas, brilho, salto alto, perucas marcantes e maquiagem intensa, um visual que celebra expressão, criatividade e performance.</p>
+                    <a href="#" class="look-cta">Ver Detalhes</a>
+                </div>
+            </div>
+
+            <div class="look-card" data-category="casual">
+                <div class="look-image-wrapper">
+                    <img src="Chola_Style.jpg" alt="Look Casual" class="look-image">
+                </div>
+                <div class="look-overlay">
+                    <span class="look-category">Urbano / Identitário</span>
+                    <h3 class="look-title">style chola</h3>
+                    <p class="look-description">O estilo chola é marcante e cheio de atitude, com peças como camisas xadrez abotoadas até o topo, calças largas ou cintura alta, delineado escuro nos lábios, sobrancelhas finas e argolas grandes. É uma estética forte, ligada à identidade e à cultura chicana.</p>
+                    <a href="#" class="look-cta">Ver Detalhes</a>
+                </div>
+            </div>
+
+            <div class="look-card" data-category="elegante">
+                <div class="look-image-wrapper">
+                    <img src="style_-_alternativo_rock.jpg" alt="Look Elegante" class="look-image">
+                </div>
+                <div class="look-overlay">
+                    <span class="look-category">alternativo / show</span>
+                    <h3 class="look-title">Rock Clássico</h3>
+                    <p class="look-description">O estilo rock clássico traz jaqueta de couro, camiseta de banda, jeans rasgado e botas. Um visual marcante, rebelde e atemporal, inspirado nas bandas icônicas dos anos 70 e 80.</p>
+                    <a href="#" class="look-cta">Ver Detalhes</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>Loja</h4>
+                <a href="#acessorios">Acessórios</a>
+                <a href="#bolsas">Bolsas</a>
+                <a href="#roupas">Roupas</a>
+                <a href="#sapatos">Sapatos</a>
+            </div>
+            <div class="footer-section">
+                <h4>Suporte</h4>
+                <a href="#contato">Contato</a>
+                <a href="#faq">FAQ</a>
+                <a href="#trocas">Trocas e Devoluções</a>
+                <a href="#envio">Informações de Envio</a>
+            </div>
+            <div class="footer-section">
+                <h4>Empresa</h4>
+                <a href="#sobre">Sobre Nós</a>
+                <a href="#sustentabilidade">Sustentabilidade</a>
+                <a href="#carreiras">Carreiras</a>
+            </div>
+            <div class="footer-section">
+                <h4>Legal</h4>
+                <a href="#privacidade">Privacidade</a>
+                <a href="#termos">Termos de Uso</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Menu Hambúrguer
+        const hamburger = document.getElementById('hamburger');
+        const mobileMenu = document.getElementById('mobileMenu');
+
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            mobileMenu.classList.toggle('active');
+        });
+
+        const menuLinks = mobileMenu.querySelectorAll('a');
+        menuLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                hamburger.classList.remove('active');
+                mobileMenu.classList.remove('active');
+            });
+        });
+
+        // Fechar menu ao clicar fora
+        document.addEventListener('click', (e) => {
+            if (mobileMenu.classList.contains('active') && 
+                !mobileMenu.contains(e.target) && 
+                !hamburger.contains(e.target)) {
+                hamburger.classList.remove('active');
+                mobileMenu.classList.remove('active');
+            }
+        });
+
+        // Filter Functionality
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const lookCards = document.querySelectorAll('.look-card');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remove active class from all buttons
+                filterBtns.forEach(b => b.classList.remove('active'));
+                // Add active class to clicked button
+                btn.classList.add('active');
+
+                const filter = btn.getAttribute('data-filter');
+
+                lookCards.forEach(card => {
+                    if (filter === 'all' || card.getAttribute('data-category') === filter) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+    <!-- Carrinho -->
+<div class="cart-overlay" id="cartOverlay"></div>
+
+<aside class="cart-sidebar" id="cartSidebar">
+    <div class="cart-header">
+        <h3>Carrinho</h3>
+        <button class="close-cart" id="closeCart">×</button>
+    </div>
+
+    <div class="cart-items" id="cartItems"></div>
+
+    <div class="cart-footer">
+        <a href="../index.html" class="cart-btn secondary" style="text-decoration: none; display: flex; justify-content: center; align-items: center;">
+                Continuar Comprando
+            </a>
+        <div>
+            <a href="../Produtos/checkout.html" class="cart-btn primary" style="text-decoration: none; display: flex; justify-content: center; align-items: center;">
+                Finalizar pedido
+            </a>
+    </div>
+</aside>
+</body>
+</html>
